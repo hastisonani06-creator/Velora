@@ -1,0 +1,101 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Product | Velora Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard:products' %}" class="text-decoration-none small text-muted"><i class="fa-solid fa-arrow-left me-1"></i> Back to Products</a>
+    <h2 class="fw-extrabold text-dark m-0">{{ action }} Product</h2>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 max-mw-800">
+    <form action="" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Product Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ product.name|default:'' }}" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Category *</label>
+                <select name="category_id" class="form-select" required>
+                    <option value="">Select Category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if product and product.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Brand</label>
+                <input type="text" name="brand" class="form-control" placeholder="e.g. Nike, Sony" value="{{ product.brand|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Regular Price (₹) *</label>
+                <input type="number" step="0.01" name="price" class="form-control" value="{{ product.price|default:'' }}" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Discount Price (₹)</label>
+                <input type="number" step="0.01" name="discount_price" class="form-control" value="{{ product.discount_price|default:'' }}">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Description *</label>
+                <textarea name="description" rows="5" class="form-control" required>{{ product.description|default:'' }}</textarea>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Stock Quantity *</label>
+                <input type="number" name="stock" class="form-control" value="{{ product.stock|default:10 }}" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Sizes (comma separated)</label>
+                <input type="text" name="sizes" class="form-control" placeholder="S, M, L, XL" value="{{ product.sizes|default:'' }}">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Colors (comma separated)</label>
+                <input type="text" name="colors" class="form-control" placeholder="Black, Blue, Red" value="{{ product.colors|default:'' }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Main Product Image {% if not product %}*{% endif %}</label>
+                <input type="file" name="main_image" class="form-control" accept="image/*" {% if not product %}required{% endif %}>
+                {% if product.main_image %}
+                    <div class="mt-2">
+                        <img src="{{ product.main_image.url }}" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Multiple Additional Gallery Images</label>
+                <input type="file" name="additional_images" class="form-control" accept="image/*" multiple>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-check-inline me-4">
+                    <input class="form-check-input" type="checkbox" name="is_featured" id="is_featured" {% if product and product.is_featured %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="is_featured">Feature on Homepage</label>
+                </div>
+
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if not product or product.is_active %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="is_active">Product Active for Sale</label>
+                </div>
+            </div>
+
+            <div class="col-12 mt-4">
+                <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold">{{ action }} Product</button>
+                <a href="{% url 'dashboard:products' %}" class="btn btn-outline-secondary rounded-pill px-4 ms-2">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

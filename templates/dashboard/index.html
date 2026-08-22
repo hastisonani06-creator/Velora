@@ -1,0 +1,191 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load static %}
+
+{% block title %}Dashboard Overview | Velora Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-extrabold text-dark m-0">Admin Dashboard</h2>
+        <p class="text-secondary small m-0">Real-time overview of store statistics and order updates</p>
+    </div>
+    <a href="{% url 'dashboard:product_add' %}" class="btn btn-primary rounded-pill fw-bold"><i class="fa-solid fa-plus me-1"></i> Add New Product</a>
+</div>
+
+<!-- KPI Summary Cards Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Total Products</div>
+                <div class="kpi-value">{{ total_products }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-blue"><i class="fa-solid fa-box"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Total Customers</div>
+                <div class="kpi-value">{{ total_customers }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-users"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Total Orders</div>
+                <div class="kpi-value">{{ total_orders }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-yellow"><i class="fa-solid fa-cart-shopping"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Total Sales</div>
+                <div class="kpi-value">₹{{ total_sales|floatformat:2 }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-4">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Pending Orders</div>
+                <div class="kpi-value text-warning">{{ pending_orders }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-yellow"><i class="fa-solid fa-clock"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Delivered Orders</div>
+                <div class="kpi-value text-success">{{ delivered_orders }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-truck-ramp-box"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-title">Low Stock Alert (<10)</div>
+                <div class="kpi-value text-danger">{{ low_stock_products }}</div>
+            </div>
+            <div class="kpi-icon kpi-icon-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart & Analytics Section -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="admin-table-card p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie me-2 text-primary"></i> Order Status Distribution</h5>
+            <canvas id="orderStatusChart" style="max-height: 280px;"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-table-card p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-column me-2 text-primary"></i> Low Stock Warning Products</h5>
+            {% if low_stock_list %}
+                <ul class="list-group list-group-flush">
+                    {% for prod in low_stock_list %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <div class="fw-bold text-dark">{{ prod.name }}</div>
+                                <small class="text-muted">{{ prod.category.name }}</small>
+                            </div>
+                            <span class="badge bg-danger rounded-pill fs-6">{{ prod.stock }} left</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-muted small py-3">All product stock levels are healthy!</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="admin-table-card mb-4">
+    <div class="card-header">
+        <span><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i> Recent Orders</span>
+        <a href="{% url 'dashboard:orders' %}" class="btn btn-sm btn-outline-primary rounded-pill">View All Orders</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Date</th>
+                    <th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                    <tr>
+                        <td class="fw-bold text-primary">#{{ order.order_number }}</td>
+                        <td>{{ order.full_name }}</td>
+                        <td class="fw-bold">₹{{ order.total_amount|floatformat:2 }}</td>
+                        <td><span class="badge {% if order.payment_status == 'Paid' %}bg-success{% else %}bg-secondary{% endif %}">{{ order.payment_status }}</span></td>
+                        <td>
+                            <span class="badge {% if order.order_status == 'Delivered' %}bg-success{% elif order.order_status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ order.order_status }}
+                            </span>
+                        </td>
+                        <td class="small">{{ order.created_at|date:"M d, Y" }}</td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'dashboard:order_detail' order.order_number %}" class="btn btn-sm btn-primary rounded-pill">Manage</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No orders found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('orderStatusChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'],
+            datasets: [{
+                data: [
+                    {{ status_counts.Pending }},
+                    {{ status_counts.Confirmed }},
+                    {{ status_counts.Packed }},
+                    {{ status_counts.Shipped }},
+                    {{ status_counts.Out_for_Delivery|default:0 }},
+                    {{ status_counts.Delivered }},
+                    {{ status_counts.Cancelled }}
+                ],
+                backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#0284c7', '#06b6d4', '#10b981', '#ef4444']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

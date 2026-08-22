@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <h2 class="fw-extrabold mb-4"><i class="fa-solid fa-credit-card me-2 text-primary"></i> Order Checkout</h2>
+
+    <form action="{% url 'orders:place_order' %}" method="POST" id="checkoutForm">
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <!-- Shipping & Address Column -->
+            <div class="col-lg-7">
+                <!-- Address Selection -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-location-dot text-primary me-2"></i> Shipping Address</h5>
+
+                    {% if addresses %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Select Saved Address:</label>
+                            <div class="d-flex flex-column gap-2 mb-3">
+                                {% for addr in addresses %}
+                                    <div class="form-check p-3 border rounded-3 bg-light">
+                                        <input class="form-check-input ms-0 me-2" type="radio" name="address_id" value="{{ addr.id }}" id="addr_{{ addr.id }}" {% if addr.is_default or forloop.first %}checked{% endif %}>
+                                        <label class="form-check-label w-100 cursor-pointer" for="addr_{{ addr.id }}">
+                                            <div class="fw-bold text-dark">{{ addr.full_name }} ({{ addr.mobile }})</div>
+                                            <div class="small text-secondary">{{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</div>
+                                        </label>
+                                    </div>
+                                {% endfor %}
+
+                                <div class="form-check p-3 border rounded-3">
+                                    <input class="form-check-input ms-0 me-2" type="radio" name="address_id" value="new" id="addr_new">
+                                    <label class="form-check-label fw-bold text-primary cursor-pointer" for="addr_new">
+                                        + Use a New Delivery Address
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- New Address Inputs -->
+                    <div id="newAddressForm" class="{% if addresses %}d-none{% endif %}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Full Name *</label>
+                                <input type="text" name="full_name" class="form-control" placeholder="John Doe" value="{{ user.get_full_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mobile Number *</label>
+                                <input type="tel" name="mobile" class="form-control" placeholder="+1 234 567 890" value="{{ user.mobile_number|default:'' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Email Address *</label>
+                                <input type="email" name="email" class="form-control" placeholder="john@example.com" value="{{ user.email }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Flat / Street Address *</label>
+                                <textarea name="address_line" rows="2" class="form-control" placeholder="123 Main Street, Apt 4B"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">City *</label>
+                                <input type="text" name="city" class="form-control" placeholder="New York">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">State *</label>
+                                <input type="text" name="state" class="form-control" placeholder="NY">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Pincode / ZIP *</label>
+                                <input type="text" name="pincode" class="form-control" placeholder="10001">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="save_address" id="save_address">
+                                    <label class="form-check-label small text-muted" for="save_address">Save this address to my profile address book</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-wallet text-primary me-2"></i> Payment Method</h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        <!-- Cash on Delivery Option -->
+                        <div class="form-check p-3 border rounded-3 bg-light">
+                            <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" value="COD" id="pay_cod" checked>
+                            <label class="form-check-label cursor-pointer" for="pay_cod">
+                                <div class="fw-bold text-dark"><i class="fa-solid fa-money-bill-wave text-success me-2"></i> Cash on Delivery (COD)</div>
+                                <div class="small text-muted">Pay in cash when your order is delivered to your doorstep.</div>
+                            </label>
+                        </div>
+
+                        <!-- Online Payment Placeholder Option -->
+                        <div class="form-check p-3 border rounded-3">
+                            <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" value="ONLINE" id="pay_online">
+                            <label class="form-check-label cursor-pointer w-100" for="pay_online">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="fw-bold text-dark"><i class="fa-solid fa-credit-card text-primary me-2"></i> Online Payment (Credit/Debit Card, UPI, Netbanking)</div>
+                                    <span class="badge bg-info text-dark">Razorpay / Stripe</span>
+                                </div>
+                                <div class="small text-muted">Secure instant payment via Online Gateway placeholder.</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Column -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 90px;">
+                    <h5 class="fw-bold text-dark mb-3">Order Items ({{ cart.total_items }})</h5>
+
+                    <div class="max-h-300 overflow-y-auto mb-3 pe-1">
+                        {% for item in cart.items.all %}
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if item.product.main_image %}
+                                        <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold small text-dark">{{ item.product.name }}</div>
+                                        <small class="text-muted">Qty: {{ item.quantity }} {% if item.size %}| Size: {{ item.size }}{% endif %}</small>
+                                    </div>
+                                </div>
+                                <div class="fw-bold text-dark">₹{{ item.get_item_total_price|floatformat:2 }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Items Subtotal</span>
+                        <span class="fw-semibold">₹{{ cart.subtotal|floatformat:2 }}</span>
+                    </div>
+
+                    {% if cart.discount_savings > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount Applied</span>
+                            <span class="fw-bold">-₹{{ cart.discount_savings|floatformat:2 }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-secondary">Shipping Fee</span>
+                        {% if cart.shipping_charge == 0 %}
+                            <span class="badge bg-success">FREE</span>
+                        {% else %}
+                            <span class="fw-semibold">₹{{ cart.shipping_charge|floatformat:2 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-extrabold text-dark">Total Payable</span>
+                        <span class="fs-4 fw-extrabold text-primary">₹{{ cart.grand_total|floatformat:2 }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom btn-lg rounded-pill w-100 fw-bold">
+                        <i class="fa-solid fa-lock me-2"></i> Place Order Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addrNewRadio = document.getElementById('addr_new');
+    const addrRadios = document.querySelectorAll('input[name="address_id"]');
+    const newAddrForm = document.getElementById('newAddressForm');
+
+    if (addrRadios.length > 0 && newAddrForm) {
+        addrRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'new') {
+                    newAddrForm.classList.remove('d-none');
+                } else {
+                    newAddrForm.classList.add('d-none');
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

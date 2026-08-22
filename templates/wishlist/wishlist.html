@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <h2 class="fw-extrabold mb-4"><i class="fa-solid fa-heart me-2 text-danger"></i> My Saved Wishlist</h2>
+
+    {% if items %}
+        <div class="row g-4">
+            {% for item in items %}
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <div class="product-card">
+                        <a href="{% url 'wishlist:toggle' item.product.id %}" class="wishlist-btn-overlay active" title="Remove from Wishlist">
+                            <i class="fa-solid fa-heart"></i>
+                        </a>
+
+                        <a href="{% url 'products:detail' item.product.slug %}" class="product-img-wrapper">
+                            {% if item.product.main_image %}
+                                <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        </a>
+
+                        <div class="product-card-body">
+                            <div class="product-category-text">{{ item.product.category.name }}</div>
+                            <a href="{% url 'products:detail' item.product.slug %}" class="product-title">{{ item.product.name }}</a>
+
+                            <div class="product-price-box mb-3">
+                                <span class="current-price">₹{{ item.product.get_effective_price|floatformat:2 }}</span>
+                                {% if item.product.discount_price %}
+                                    <span class="original-price">₹{{ item.product.price|floatformat:2 }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if item.product.in_stock %}
+                                <a href="{% url 'wishlist:move_to_cart' item.id %}" class="btn btn-primary-custom w-100 rounded-pill mt-auto"><i class="fa-solid fa-cart-plus me-1"></i> Move to Cart</a>
+                            {% else %}
+                                <button type="button" class="btn btn-secondary w-100 rounded-pill mt-auto disabled">Out of Stock</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty Wishlist -->
+        <div class="text-center py-5">
+            <div class="bg-white p-5 rounded-4 shadow-sm max-mw-600 mx-auto">
+                <i class="fa-regular fa-heart display-1 text-muted opacity-40 mb-3"></i>
+                <h3 class="fw-bold">Your Wishlist is Empty</h3>
+                <p class="text-muted">Save your favorite items here while exploring our products!</p>
+                <a href="{% url 'products:shop' %}" class="btn btn-primary rounded-pill px-4 fw-bold">Explore Shop</a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

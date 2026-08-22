@@ -1,0 +1,127 @@
+/* Custom Admin Dashboard Styling */
+:root {
+    --admin-sidebar-width: 250px;
+    --admin-primary: #4f46e5;
+    --admin-bg: #f1f5f9;
+    --admin-dark: #0f172a;
+}
+
+body.admin-body {
+    background-color: var(--admin-bg);
+    min-height: 100vh;
+}
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: var(--admin-sidebar-width);
+    background-color: var(--admin-dark);
+    color: #94a3b8;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-sidebar-brand {
+    padding: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: white;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-sidebar-menu {
+    list-style: none;
+    padding: 1rem 0;
+    margin: 0;
+}
+
+.admin-sidebar-item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.admin-sidebar-item a:hover, .admin-sidebar-item.active a {
+    color: white;
+    background-color: #1e293b;
+    border-left: 4px solid var(--admin-primary);
+}
+
+.admin-content {
+    flex-grow: 1;
+    padding: 2rem;
+    overflow-x: hidden;
+}
+
+.kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.kpi-icon-blue { background: #e0e7ff; color: #4338ca; }
+.kpi-icon-green { background: #d1fae5; color: #047857; }
+.kpi-icon-yellow { background: #fef3c7; color: #b45309; }
+.kpi-icon-red { background: #fee2e2; color: #b91c1c; }
+.kpi-icon-purple { background: #f3e8ff; color: #6b21a8; }
+
+.kpi-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.kpi-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.admin-table-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.admin-table-card .card-header {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.25rem 1.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}

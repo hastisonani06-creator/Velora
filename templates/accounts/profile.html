@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <h2 class="fw-extrabold mb-4"><i class="fa-solid fa-id-card me-2 text-primary"></i> My Account & Profile</h2>
+
+    <div class="row g-4">
+        <!-- Profile Info & Password Column -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="text-center mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 80px; height: 80px; font-size: 2rem;">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark m-0">{{ user.get_full_name|default:user.username }}</h5>
+                    <small class="text-muted">{{ user.email }}</small>
+                </div>
+
+                <hr class="my-3">
+
+                <form action="{% url 'accounts:profile' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mobile Number</label>
+                        <input type="tel" name="mobile_number" class="form-control" value="{{ user.mobile_number|default:'' }}">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 fw-bold">Update Profile</button>
+                </form>
+            </div>
+
+            <!-- Change Password Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-key text-warning me-2"></i> Change Password</h5>
+                <form action="{% url 'accounts:change_password' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Current Password</label>
+                        <input type="password" name="old_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">New Password</label>
+                        <input type="password" name="new_password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Confirm New Password</label>
+                        <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-outline-dark rounded-pill w-100 fw-bold">Update Password</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Address Book & Recent Orders Column -->
+        <div class="col-lg-8">
+            <!-- Address Book -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-location-dot text-primary me-2"></i> Address Book</h5>
+                    <button class="btn btn-sm btn-primary rounded-pill" data-bs-toggle="collapse" data-bs-target="#addAddressBox">+ Add New Address</button>
+                </div>
+
+                <!-- Add Address Collapsible Form -->
+                <div class="collapse mb-4" id="addAddressBox">
+                    <div class="bg-light p-4 rounded-3 border">
+                        <h6 class="fw-bold mb-3">Add Delivery Address</h6>
+                        <form action="{% url 'accounts:address_add' %}" method="POST">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" name="full_name" class="form-control" placeholder="Full Name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="tel" name="mobile" class="form-control" placeholder="Mobile Number" required>
+                                </div>
+                                <div class="col-12">
+                                    <textarea name="address_line" rows="2" class="form-control" placeholder="Street Address / House No." required></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="city" class="form-control" placeholder="City" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="state" class="form-control" placeholder="State" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="pincode" class="form-control" placeholder="Pincode" required>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="is_default" id="is_default">
+                                        <label class="form-check-label small" for="is_default">Set as default delivery address</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-4">Save Address</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    {% for addr in addresses %}
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 position-relative bg-light">
+                                {% if addr.is_default %}
+                                    <span class="badge bg-primary position-absolute top-0 end-0 m-2">Default</span>
+                                {% endif %}
+                                <div class="fw-bold text-dark">{{ addr.full_name }}</div>
+                                <div class="small text-secondary mb-2">{{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</div>
+                                <div class="small text-muted mb-2"><i class="fa-solid fa-phone me-1"></i> {{ addr.mobile }}</div>
+                                <form action="{% url 'accounts:address_delete' addr.id %}" method="POST" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 small">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-muted small">No saved delivery addresses yet. Click "+ Add New Address" above.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recent Orders Summary -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-box-archive text-primary me-2"></i> Recent Orders</h5>
+                    <a href="{% url 'orders:history' %}" class="btn btn-sm btn-outline-primary rounded-pill">View All Orders</a>
+                </div>
+
+                {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                    <tr>
+                                        <td class="fw-bold text-primary">#{{ order.order_number }}</td>
+                                        <td class="small">{{ order.created_at|date:"M d, Y" }}</td>
+                                        <td class="fw-bold">${{ order.total_amount|floatformat:2 }}</td>
+                                        <td>
+                                            <span class="badge {% if order.order_status == 'Delivered' %}bg-success{% elif order.order_status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                                {{ order.order_status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-sm btn-outline-dark rounded-pill">Track</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-muted small">You haven't placed any orders yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

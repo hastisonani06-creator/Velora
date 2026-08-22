@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Email Address | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-4">
+
+    <div class="row justify-content-center text-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+                <div class="mb-3">
+                    <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fa-solid fa-paper-plane fa-3x"></i>
+                    </div>
+                </div>
+
+                <h2 class="fw-extrabold text-dark">Verify Your Email Address</h2>
+                <p class="text-secondary lead fs-6 mt-2">
+                    Verification link has been sent to <strong>{{ email }}</strong>.
+                </p>
+
+                <div id="liveVerificationBadge" class="alert alert-success border-0 shadow-sm fw-bold my-3 d-none">
+                    <i class="fa-solid fa-circle-check me-1"></i> Email Verified Successfully! Logging you in now...
+                </div>
+
+                <div class="alert alert-info border-0 small text-start my-3">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Please check your email inbox and click <strong>Accept & Verify</strong> in your email. This page will automatically update as soon as you confirm.
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mt-2">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary rounded-pill fw-bold px-4">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> Go to Login Page
+                    </a>
+                </div>
+
+                <!-- Resend Verification Form -->
+                <form action="{% url 'accounts:resend_verification' %}" method="POST" class="mt-4 pt-3 border-top">
+                    {% csrf_token %}
+                    <input type="hidden" name="email" value="{{ email }}">
+                    <p class="small text-muted mb-2">Didn't receive the verification email?</p>
+                    <button type="submit" id="btnResendVerification" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-rotate-right me-1"></i> Resend Verification Email
+                    </button>
+                    <div id="resendStatusAlert" class="alert alert-info py-2 px-3 small mt-2 d-none" role="alert"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'js/firebase-auth.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userEmail = "{{ email }}";
+    if (!userEmail) return;
+
+    // Real-time polling: Auto-detect email verification from phone / other browser
+    const pollInterval = setInterval(function() {
+        fetch(`{% url 'accounts:check_verification_status' %}?email=${encodeURIComponent(userEmail)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.verified) {
+                    clearInterval(pollInterval);
+                    const badge = document.getElementById('liveVerificationBadge');
+                    if (badge) badge.classList.remove('d-none');
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url || "{% url 'products:home' %}";
+                    }, 1000);
+                }
+            })
+            .catch(err => console.error("Poll status check:", err));
+    }, 2500);
+});
+</script>
+{% endblock %}

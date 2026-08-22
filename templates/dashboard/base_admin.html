@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard | Velora Store{% endblock %}</title>
+
+    <!-- Google Fonts & Bootstrap 5 & FontAwesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+
+    <div class="admin-wrapper">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-brand">
+                <i class="fa-solid fa-gem text-primary fs-4"></i> Velora Admin
+            </div>
+
+            <ul class="admin-sidebar-menu">
+                <li class="admin-sidebar-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <a href="{% url 'dashboard:home' %}"><i class="fa-solid fa-chart-line"></i> Overview</a>
+                </li>
+                <li class="admin-sidebar-item {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+                    <a href="{% url 'dashboard:products' %}"><i class="fa-solid fa-box"></i> Products</a>
+                </li>
+                <li class="admin-sidebar-item {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                    <a href="{% url 'dashboard:categories' %}"><i class="fa-solid fa-layer-group"></i> Categories</a>
+                </li>
+                <li class="admin-sidebar-item {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                    <a href="{% url 'dashboard:orders' %}"><i class="fa-solid fa-cart-flatbed"></i> Orders</a>
+                </li>
+                <li class="admin-sidebar-item {% if 'customer' in request.resolver_match.url_name %}active{% endif %}">
+                    <a href="{% url 'dashboard:customers' %}"><i class="fa-solid fa-users"></i> Customers</a>
+                </li>
+                <li class="admin-sidebar-item {% if 'review' in request.resolver_match.url_name %}active{% endif %}">
+                    <a href="{% url 'dashboard:reviews' %}"><i class="fa-solid fa-star"></i> Reviews</a>
+                </li>
+            </ul>
+
+            <div class="mt-auto p-3 border-top border-secondary text-center">
+                <a href="{% url 'products:home' %}" class="btn btn-outline-light btn-sm rounded-pill w-100 mb-2"><i class="fa-solid fa-globe me-1"></i> View Main Site</a>
+                <a href="{% url 'accounts:admin_logout' %}" class="btn btn-danger btn-sm rounded-pill w-100"><i class="fa-solid fa-right-from-bracket me-1"></i> Admin Logout</a>
+            </div>
+        </aside>
+
+        <!-- Admin Content Area -->
+        <main class="admin-content">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS & Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Reset OTP | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-3">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-shield-halved fa-2x"></i>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2 d-block mx-auto style-fit" style="width: fit-content;">Security Verification</span>
+                    <h2 class="fw-extrabold text-dark mt-2">Enter OTP Code</h2>
+                    <p class="text-secondary small">
+                        We have sent a 6-digit OTP code to <strong>{{ email }}</strong>.
+                    </p>
+                </div>
+
+                <form action="{% url 'accounts:verify_reset_otp' %}" method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-center w-100">6-Digit OTP Code *</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-key text-muted"></i></span>
+                            <input type="text" name="otp_code" class="form-control text-center fs-3 fw-bold letter-spacing-2" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code" autofocus>
+                        </div>
+                        <div class="form-text text-center mt-2"><i class="fa-regular fa-clock me-1"></i> OTP is valid for 10 minutes.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom btn-lg rounded-pill w-100 fw-bold mb-3 shadow-sm">
+                        Verify OTP & Continue <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </button>
+
+                    <div class="text-center small text-secondary">
+                        Didn't receive code? <a href="{% url 'accounts:forgot_password' %}" class="fw-bold text-primary">Resend OTP</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

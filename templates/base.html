@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Velora | Premium Online Shopping{% endblock %}</title>
+
+    <!-- Google Fonts & Bootstrap 5 & FontAwesome 6 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    {% block navbar %}
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'products:home' %}">
+                <i class="fa-solid fa-gem text-primary"></i> VELORA
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <!-- Navigation Links -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-semibold">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:shop' %}">Shop</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown">
+                            Categories
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=mens-clothing">Men's Clothing</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=womens-clothing">Women's Clothing</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=electronics">Electronics</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=shoes">Shoes</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=beauty">Beauty</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=accessories">Accessories</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=home-kitchen">Home & Kitchen</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item" href="{% url 'products:shop' %}?category=bags">Bags</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold text-primary" href="{% url 'products:shop' %}">View All Categories</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <!-- Search Bar -->
+                <form class="d-flex me-3 my-2 my-lg-0 flex-grow-1 max-mw-400" action="{% url 'products:shop' %}" method="GET">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control search-bar-input" placeholder="Search products, brands, categories..." value="{{ query|default:'' }}">
+                        <button class="btn search-bar-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+
+                <!-- User Icons -->
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'wishlist:wishlist' %}" class="nav-icon-link" title="Wishlist">
+                        <i class="fa-regular fa-heart"></i>
+                        {% if wishlist_count > 0 %}
+                            <span class="badge-counter">{{ wishlist_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'cart:cart' %}" class="nav-icon-link" title="Cart">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        {% if cart_count > 0 %}
+                            <span class="badge-counter">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <div class="dropdown ms-2">
+                            <button class="btn btn-outline-dark rounded-circle dropdown-toggle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <div class="dropdown-header">
+                                        <div class="fw-bold">{{ user.get_full_name|default:user.username }}</div>
+                                        <small class="text-muted">{{ user.email }}</small>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fa-solid fa-id-card me-2"></i> My Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'orders:history' %}"><i class="fa-solid fa-box-archive me-2"></i> My Orders</a></li>
+                                <li><a class="dropdown-item" href="{% url 'wishlist:wishlist' %}"><i class="fa-solid fa-heart me-2"></i> My Wishlist</a></li>
+                                {% if user.is_admin_user %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item fw-bold text-primary" href="{% url 'dashboard:home' %}"><i class="fa-solid fa-chart-line me-2"></i> Admin Dashboard</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 ms-2 fw-semibold">Login</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">Register</a>
+                        <a href="{% url 'accounts:admin_login' %}" class="btn btn-dark btn-sm rounded-pill px-3 fw-semibold ms-1" title="Admin Portal"><i class="fa-solid fa-lock text-warning"></i> Admin</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+
+    <!-- Django Flash Messages -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <a class="navbar-brand text-white mb-3" href="{% url 'products:home' %}">
+                        <i class="fa-solid fa-gem text-primary me-2"></i> VELORA
+                    </a>
+                    <p class="text-secondary small">Your ultimate destination for luxury & lifestyle shopping. Experience premium quality products, fast delivery, and top-tier customer satisfaction.</p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="{% url 'products:home' %}">Home</a></li>
+                        <li><a href="{% url 'products:shop' %}">Shop Catalog</a></li>
+                        <li><a href="{% url 'cart:cart' %}">Shopping Cart</a></li>
+                        <li><a href="{% url 'wishlist:wishlist' %}">Wishlist</a></li>
+                        <li><a href="{% url 'accounts:profile' %}">My Account</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5>Categories</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="{% url 'products:shop' %}?category=mens-clothing">Men's Fashion</a></li>
+                        <li><a href="{% url 'products:shop' %}?category=womens-clothing">Women's Fashion</a></li>
+                        <li><a href="{% url 'products:shop' %}?category=electronics">Electronics</a></li>
+                        <li><a href="{% url 'products:shop' %}?category=shoes">Footwear</a></li>
+                        <li><a href="{% url 'products:shop' %}?category=beauty">Beauty & Care</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h5>Newsletter</h5>
+                    <p class="small text-secondary">Subscribe to receive exclusive deals, new arrivals, and special promotions.</p>
+                    <form class="input-group mb-3" onsubmit="event.preventDefault(); alert('Thank you for subscribing!');">
+                        <input type="email" class="form-control" placeholder="Enter your email" required>
+                        <button class="btn btn-primary" type="submit">Subscribe</button>
+                    </form>
+                    <div class="small text-secondary mt-2">
+                        <i class="fa-solid fa-lock me-1"></i> 100% Safe & Secure Payment Options (COD & Razorpay)
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-4">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary">
+                <div>&copy; 2026 Velora Store. All rights reserved.</div>
+                <div class="d-flex gap-3 mt-2 mt-md-0 fs-5 text-light">
+                    <i class="fa-brands fa-cc-visa" title="Visa"></i>
+                    <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+                    <i class="fa-brands fa-cc-paypal" title="PayPal"></i>
+                    <i class="fa-solid fa-money-bill-transfer" title="Cash on Delivery"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle & Custom JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

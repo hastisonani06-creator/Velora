@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Customer Account | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">Customer Registration</span>
+                    <h2 class="fw-extrabold text-dark mt-1">Create Account</h2>
+                    <p class="text-secondary small">Join Velora Store for exclusive deals and fast checkout</p>
+                </div>
+
+                <form action="{% url 'accounts:register' %}" method="POST" id="registrationForm">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-user text-muted"></i></span>
+                            <input type="text" name="full_name" class="form-control" placeholder="John Doe" required autocomplete="name">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-envelope text-muted"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="john@example.com" required autocomplete="email">
+                        </div>
+                        <div class="form-text text-muted small">We will send a verification link to this email address.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mobile Number (Contact Info)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-phone text-muted"></i></span>
+                            <input type="tel" name="mobile_number" class="form-control" placeholder="+1 234 567 890" autocomplete="tel">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock text-muted"></i></span>
+                            <input type="password" name="password" id="regPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Confirm Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-shield-halved text-muted"></i></span>
+                            <input type="password" name="confirm_password" id="regConfirmPassword" class="form-control" placeholder="Repeat password" minlength="6" required autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="regSubmitBtn" class="btn btn-primary-custom btn-lg rounded-pill w-100 fw-bold mb-3">
+                        Register Account <i class="fa-solid fa-user-plus ms-1"></i>
+                    </button>
+
+                    <div class="text-center small text-secondary">
+                        Already have an account? <a href="{% url 'accounts:login' %}" class="fw-bold text-primary">Login Here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

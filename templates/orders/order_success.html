@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | Velora Store{% endblock %}
+
+{% block content %}
+<div class="container my-5 text-center">
+
+    <div class="card border-0 shadow-sm rounded-4 p-5 max-mw-700 mx-auto">
+        <div class="mb-4">
+            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 90px; height: 90px; font-size: 2.5rem;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h1 class="fw-extrabold text-dark">Thank You For Your Order!</h1>
+            <p class="text-secondary leading-relaxed">Your order has been placed successfully and is now being processed. We will send you an email update when your package ships.</p>
+        </div>
+
+        <div class="bg-light p-4 rounded-3 text-start mb-4">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold">Order Number</small>
+                    <div class="fw-extrabold text-primary fs-5">#{{ order.order_number }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold">Order Date</small>
+                    <div class="fw-bold text-dark">{{ order.created_at|date:"F d, Y - h:i A" }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold">Total Amount</small>
+                    <div class="fw-bold text-dark">₹{{ order.total_amount|floatformat:2 }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted text-uppercase fw-bold">Payment Method</small>
+                    <div class="fw-bold text-dark">{{ order.get_payment_method_display }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-primary rounded-pill px-4 fw-bold">
+                <i class="fa-solid fa-truck-ramp-box me-2"></i> Track Order Status
+            </a>
+            <a href="{% url 'products:home' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                Return to Home
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

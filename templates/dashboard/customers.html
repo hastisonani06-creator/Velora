@@ -1,0 +1,67 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load static %}
+
+{% block title %}Manage Customers | Velora Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-extrabold text-dark m-0">Customer Directory</h2>
+        <p class="text-secondary small m-0">View registered customers and manage account access</p>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="card-header">Customer List</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Customer Name</th>
+                    <th>Email Address</th>
+                    <th>Mobile</th>
+                    <th>Orders Count</th>
+                    <th>Account Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                                    {{ customer.first_name|default:customer.username|slice:":1"|upper }}
+                                </div>
+                                <div class="fw-bold text-dark">{{ customer.get_full_name|default:customer.username }}</div>
+                            </div>
+                        </td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.mobile_number|default:"N/A" }}</td>
+                        <td><span class="badge bg-secondary rounded-pill px-3 fs-6">{{ customer.order_count }}</span></td>
+                        <td>
+                            {% if customer.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <form action="{% url 'dashboard:customer_toggle' customer.id %}" method="POST" class="d-inline">
+                                {% csrf_token %}
+                                {% if customer.is_active %}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Deactivate</button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No customer accounts registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

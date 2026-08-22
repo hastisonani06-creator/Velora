@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Login | Velora Control Panel{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white position-relative overflow-hidden">
+                <div class="border-top border-5 border-dark position-absolute top-0 start-0 end-0"></div>
+
+                <div class="text-center mb-4">
+                    <span class="badge bg-dark text-white fw-bold px-3 py-2 rounded-pill mb-2">
+                        <i class="fa-solid fa-shield-halved me-1 text-warning"></i> Admin Portal
+                    </span>
+                    <h2 class="fw-extrabold text-dark mt-2">Admin Login</h2>
+                    <p class="text-secondary small">Restricted area. Authorized administrator personnel only.</p>
+                </div>
+
+                <form action="{% url 'accounts:admin_login' %}" method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark">Admin Email Address *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-user-shield text-dark"></i></span>
+                            <input type="email" name="email" class="form-control" value="hastisonani@gmail.com" placeholder="admin@example.com" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-semibold text-dark mb-0">Password *</label>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-key text-dark"></i></span>
+                            <input type="password" name="password" class="form-control" value="hasti@12345" placeholder="Admin password" required autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4 small">
+                        <input class="form-check-input" type="checkbox" id="adminRemember">
+                        <label class="form-check-label text-muted" for="adminRemember">Keep session active</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-lg rounded-pill w-100 fw-bold mb-3 shadow">
+                        Log In to Control Panel <i class="fa-solid fa-lock ms-1 text-warning"></i>
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        <i class="fa-solid fa-circle-info me-1"></i> Client users please <a href="{% url 'accounts:login' %}" class="fw-bold text-dark text-decoration-underline">Login Here</a>.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
